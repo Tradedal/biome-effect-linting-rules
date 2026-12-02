@@ -54,7 +54,7 @@ const synthesize = Effect.fn("synthesize")(function* () {
       "@biomejs/wasm-nodejs@2.6.9",
       "@effect/platform-node-shared@4.1.6",
       "effect@4.1.6",
-      "@tradedal/linteffect@npm:latest",
+      "linteffect@npm:latest",
       "@effect/atom-react@4.1.6",
       "@effect/language-service@0.87.5",
       "@types/node@^24",
@@ -291,7 +291,7 @@ const synthesize = Effect.fn("synthesize")(function* () {
     obj: {
       $schema: "./node_modules/@biomejs/biome/configuration_schema.json",
       root: true,
-      extends: ["./biome.base.jsonc", "@tradedal/linteffect"],
+      extends: ["./biome.base.jsonc", "linteffect"],
     },
   });
 

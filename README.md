@@ -66,6 +66,35 @@ npx biome lint src
 
 Biome now reads the preset as part of your project configuration. Your scripts and CI checks will also use these rules when they run Biome with this configuration.
 
+### Check generated code separately
+
+Keep built-in lint settings in a shared `biome.base.jsonc` without lintEffect in its `extends`. Use the main configuration for handwritten files. For example, if your generator writes to `src/generated/`:
+
+```jsonc
+{
+  "extends": ["./biome.base.jsonc", "linteffect"],
+  "files": { "includes": ["src/**", "!src/generated/**"] }
+}
+```
+
+Add `biome.generated.jsonc` alongside it:
+
+```jsonc
+{
+  "extends": ["./biome.base.jsonc"],
+  "files": { "includes": ["src/generated/**"] }
+}
+```
+
+Run both commands from the project root. The generator can run the second command before it publishes its output.
+
+```sh
+yarn biome lint src
+yarn biome lint --config-path=biome.generated.jsonc src/generated
+```
+
+Biome applies the [file selection](https://biomejs.dev/configuration/configure-biome/#control-files-via-configuration) in each configuration. Both runs use your built-in rules; only the first loads the Effect preset.
+
 ### Presets
 
 To change presets, replace the package path in `extends` with one from this table.
@@ -125,7 +154,7 @@ The demo CLI runs from a checkout with Node.js 24 or newer. After `yarn install 
 
 Clone this repository and install its development dependencies with `yarn install`. Run `yarn test` to check the rules and `yarn build` to regenerate project files, run the tests, and create the npm archive.
 
-`yarn lint:dev` checks implementation code against the installed stable release of `@tradedal/linteffect`. The `npm:latest` dependency resolves to the published package. Run `yarn up -R @tradedal/linteffect` to refresh its lockfile entry.
+`yarn lint:dev` checks implementation code against the installed stable release of `linteffect`. The `npm:latest` dependency resolves to the published package. Run `yarn up -R linteffect` to refresh its lockfile entry.
 
 `yarn lint:local` checks the same files with this checkout's rules. Both configurations share formatting, import organization, recommended Biome rules, and Git ignore settings. Fixture source receives formatting checks only because it contains deliberate lint violations. Pass a path to focus either check:
 
