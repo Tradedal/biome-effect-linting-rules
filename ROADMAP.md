@@ -16,19 +16,26 @@ The consumer rerun verified the React, Effect staging, and short lookup cases. A
 
 ## Rule policy decisions
 
-- **Dynamic imports in CLI entry points.** Decide whether [`prevent-dynamic-imports`](rules/prevent-dynamic-imports.grit) should permit a CLI to load a selected command tree when the tree depends on code that the CLI generates. Keep coverage for dynamic imports inside domain operations.
+- **Dynamic imports in CLI entry points.** Keep [`prevent-dynamic-imports`](rules/prevent-dynamic-imports.grit) unchanged. Generated command loaders need a narrow exception at the entry point; the matcher cannot establish from an import expression whether a module is generated.
 
-- **Layer provision per invocation.** Decide when [`no-inline-runtime-provide`](rules/no-inline-runtime-provide.grit) should permit a build, tool, or test invocation to acquire and release a fresh graph. Keep coverage for reusable services whose callers expect shared dependencies.
+- **Layer provision per invocation.** Keep [`no-inline-runtime-provide`](rules/no-inline-runtime-provide.grit) for reusable services. Review fresh Layer graphs at tool and test entry points against their resource lifetime before adding a matcher exception.
 
-- **Assertions on trusted recordings.** Decide whether [`no-model-overlay-cast`](rules/no-model-overlay-cast.grit) should allow a direct assertion on imported JSON when a fixture treats the recording as trusted input. If the rule allows it, keep diagnostics for transformed values, operation inputs, and local bindings that shadow the import.
+- **Assertions on trusted recordings.** Use the model decoder for imported recordings. An import establishes where the JSON came from; it cannot establish that each value meets the model contract.
 
-- **Logging-only `Effect.tap`.** Define a matcher for the documented convention. Cover data-first and curried forms, aliases, direct logging, and callbacks that combine logging with business mutations. [Effect composition guide](docs/linting.md)
+- **Logging-only `Effect.tap`.** Keep this as a review convention. A syntax matcher cannot tell whether a named callback logs or changes application state. Consider a rule only for operations whose behavior the matcher can identify from their bindings. [Effect composition guide](docs/linting.md)
 
-- **Compound collection predicates.** Decide whether to require Effect predicate combinators for inline and named collection callbacks. A rewrite must preserve equality and short-circuit behavior. Use a diagnostic without a fix when the matcher cannot establish equivalence.
+- **Compound collection predicates.** Leave collection predicate composition to review. A future rule needs evidence that any suggested rewrite preserves equality and short-circuit behavior.
 
 ## Performance on generated source
 
 Measure the current full preset and individual rules on real large generated TypeScript modules. Use the baseline to identify expensive matchers before changing them. Keep the timing inputs and results outside tracked files when they contain nonpublic data. [Rule development guide](docs/rules-development.md#verify-preset-and-package-use)
+
+The object-branch matcher now shares one decision check across property values and scans each immediate-call argument once. Recheck other candidates against generated modules before changing their matchers.
+
+The [generated-code setup](docs/configuration.md#check-generated-code-separately) shows how to run built-in checks on generator output and apply Effect rules to handwritten files.
+
+- [ ] Benchmark generated modules with many nodes that fall outside a rule's intended scope. Check that matchers test the local syntax before searching surrounding declarations. Measure across file sizes to detect repeated scans and verify that the same rules still report their existing diagnostics.
+- [x] Document how consumers can keep Biome's built-in checks in a code generation pipeline and run Effect style rules on handwritten code. The distinction matters when a generated module must pass validation before the generator can publish it.
 
 ## Package and CLI proposals
 

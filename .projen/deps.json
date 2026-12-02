@@ -21,11 +21,6 @@
       "type": "build"
     },
     {
-      "name": "@tradedal/linteffect",
-      "version": "npm:latest",
-      "type": "build"
-    },
-    {
       "name": "@types/node",
       "version": "^24",
       "type": "build"
@@ -53,6 +48,11 @@
     {
       "name": "effect",
       "version": "4.1.6",
+      "type": "build"
+    },
+    {
+      "name": "linteffect",
+      "version": "npm:latest",
       "type": "build"
     },
     {
