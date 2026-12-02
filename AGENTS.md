@@ -36,6 +36,8 @@
 
 ## Common changes
 
+Keep all project edits and drafts in the user's open workspace, and stage changes there. Do not put changes in temporary or other external folders unless the user explicitly asks.
+
 Review completed batches with [@code-review](docs/code-review.md) before you commit them.
 
 Code examples must compile and pass the repository's lint checks. Invalid examples may violate only the rule they demonstrate. Follow the [example checks](docs/rules-development.md#run-and-review-fixtures).

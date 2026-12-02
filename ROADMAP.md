@@ -32,7 +32,10 @@ Measure the current full preset and individual rules on real large generated Typ
 
 The object-branch matcher now shares one decision check across property values and scans each immediate-call argument once. Recheck other candidates against generated modules before changing their matchers.
 
-The [generated-code setup](README.md#check-generated-code-separately) shows how to run built-in checks on generator output and apply Effect rules to handwritten files.
+The [generated-code setup](docs/configuration.md#check-generated-code-separately) shows how to run built-in checks on generator output and apply Effect rules to handwritten files.
+
+- [ ] Benchmark generated modules with many nodes that fall outside a rule's intended scope. Check that matchers test the local syntax before searching surrounding declarations. Measure across file sizes to detect repeated scans and verify that the same rules still report their existing diagnostics.
+- [x] Document how consumers can keep Biome's built-in checks in a code generation pipeline and run Effect style rules on handwritten code. The distinction matters when a generated module must pass validation before the generator can publish it.
 
 ## Package and CLI proposals
 

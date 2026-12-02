@@ -1,26 +1,16 @@
 # Fix lint diagnostics
 
-Read the operation around a diagnostic before you edit it. Preserve its result, error propagation and recovery, and resource cleanup. These rules express package conventions; some diagnostics ask for review of otherwise valid code.
-
 ## Plan the rewrite
 
-Read the repository's development guide and the relevant service contracts before you change the code. Use those contracts, established patterns, and the diagnostic's explanation to decide how the operation should work. A useful fix makes the operation easier to understand and preserves its behavior.
+Read the operation and its contract before editing. Preserve its result, execution order, failures, recovery, and cleanup. If one method mixes several domain tasks, give each task a named operation. Fix the structure that triggered the diagnostic before running lint again.
 
-Work on one method at a time. Gather its inputs, make the decision explicit, and keep dependent steps in execution order. If the method covers several domain operations, split it into named service methods with clear responsibilities and result types. Each extracted method should perform a complete operation that its callers can understand from its contract.
-
-Repeated diagnostics in a large method call for a review of its structure. A wrapper around the same steps leaves the original problem intact. The same applies to syntax changes whose sole purpose is to satisfy lint. Choose the structure first, complete the rewrite, then use lint to check it.
+If a diagnostic conflicts with the operation's contract or a supported library API, check the API against the installed version. Preserve valid behavior and report a suspected matcher bug with a minimal, anonymized example. Keep the report separate from source changes that fix confirmed violations.
 
 ## Composition and state
 
-Compose decisions, iteration, and state changes with Effect and collection APIs. The core preset reports imperative JavaScript syntax even inside Effect operations.
+Keep each operation in one generator or pipeline. Sequence dependent effects with `Effect.gen`, `Effect.flatMap`, or `Effect.andThen`. Use `Effect.all` to collect results, including per-item successes and failures with `mode: "result"`. If you use `concurrency: 1` only to order actions, express that sequence directly. This package reserves `Effect.tap` for logging that retains the preceding result.
 
-Keep related Effect steps in execution order in a pipeline or one `Effect.gen`. Sequence dependent effects with `Effect.flatMap` or `Effect.andThen`, and use `Effect.all` to collect results. This package reserves `Effect.tap` for logging that retains the preceding result.
-
-Define complete service operations, then return them through the service API, for example `return { readCount, resetCount }`. Reusable Effect values, pipelines, and functions built with `Effect.fn` or `Effect.fnUntraced` are valid API members. Keep their inferred result, error, and dependency types. Inline intermediate Effect constants inside each operation so its sequence stays together. The rule still checks intermediate steps inside each API operation.
-
-The `no-effect-step-const-staging` rule recognizes declarations exposed as direct members of an object returned by the same function. It supports shorthand members and explicit property names. Returns in nested functions, nested objects, and separate blocks do not establish that relationship. Keep intermediate fragments inside their operation. The service API must expose complete operations; extra API members must serve a purpose beyond suppression of a diagnostic.
-
-See the [service operation examples](service-effect-operations.md) for allowed API members and intermediate steps that still require changes.
+Name public service methods for what callers can accomplish. Return complete operations from the service and let TypeScript infer their result, error, and dependency types. Keep parsing, normalization, and intermediate Effect steps inside the operation that uses them. Expose a decoder or transform when callers need it as a domain operation. See the [service operation examples](service-effect-operations.md).
 
 Use `Match.value`, `Option.match`, or `Result.match` instead of ternaries. Compute selected values before you construct an object from them. Keep callback blocks when local bindings or multiple steps improve readability.
 
@@ -28,7 +18,7 @@ Use `Match.value`, `Option.match`, or `Result.match` instead of ternaries. Compu
 
 A callback can contain a pipeline that computes a different value from the enclosing pipeline. Keep that computation local. Combine pipelines when one pipeline's result feeds directly into another.
 
-Use `Effect.when` for optional Effect work. Its Effect-valued condition runs before the selected operation:
+Use `Effect.when` to run an Effect only if an Effect-valued condition succeeds with `true`. It returns `Some` with the result when the operation runs or `None` when it skips. A failure in the condition propagates. Use `Effect.asVoid` only if callers do not need to distinguish those outcomes:
 
 ```ts
 import { Effect } from "effect";
@@ -45,35 +35,25 @@ export const writeWhen = Effect.fn("writeWhen")(
 );
 ```
 
-Use `Match` to select pure values and `Effect.when` to select optional Effect work.
-
 ### Dependency assembly
 
-Provide layers at the application or test entry point. A test supplies its dependencies with `Effect.provide` around the operation. Provide a stateful service once around the complete sequence when its calls must share the same state.
+Yield dependencies inside reusable operations and compose their layers at application or test entry points. Provide one stateful layer around the complete sequence when calls must share state. Use `Effect.provideService` for contextual values that vary at runtime.
 
-Inside a service operation, yield its dependencies. Compose their layers once with `Layer.provide` when the service is constructed. Use `Effect.provideService` for dynamic contextual values.
+For a static service layer, use an explicit class name, such as `Layer.effect(Counter, Counter.make)`. If the layer uses an external constructor, keep that constructor. This is a package convention.
 
-A named constructor supplied to `Layer.effect`, including its curried form, or to `Context.Service` through `make` is a complete service operation. Keep that constructor and inline its intermediate steps. Exported query effects are public operations too.
-
-`Effect.when` accepts an Effect-valued condition in v4, in both data-first and curried forms. Both effects may appear inline in the data-first form. Preserve the condition's lazy reads and typed failures. `Effect.acquireRelease` and `Effect.acquireUseRelease` accept acquisition effects directly. Keep `Effect.scoped` around scoped resource operations and preserve their finalizers.
-
-Static service layer declarations must name the class explicitly, as in `Layer.effect(Counter, Counter.make)`.
-
-Use that form inside dependency-composition pipelines too. If the layer uses an external constructor, preserve that argument and replace the `this` service key with the class name. `no-layer-this-reference` applies only to static layer fields in `Context.Service` classes. Ordinary instance methods are allowed. This is the package's readability convention. Effect supports `Layer.effect(this, this.make)`.
+Keep resources acquired with `Effect.acquireRelease` in scope through their last use. Use `Effect.acquireUseRelease` when one operation owns acquisition, use, and cleanup. Preserve the resource lifetime and finalizers during rewrites.
 
 ### Data and state
 
-Decode external data with Schema and use the decoded values in services. Define optional boolean defaults in the schema so each service applies the same policy. Put the required validation in that decoder so its result is ready for the operation. Express absence with `Option`, failures with typed errors, and status choices with tagged unions.
+Use `Schema.decodeUnknownEffect` for unknown input and `Schema.decodeEffect` for inputs already typed as the schema's encoded type. Keep input validation and defaults in the schema, and keep decisions that depend on service state in the operation.
 
-`no-string-sentinel-const` checks string constants named `status`, `state`, `phase`, or `outcome`, including camelCase and snake_case suffixes. It cannot infer the role of every string from syntax. Paths, versions, schedules, and display text are allowed. Review the domain representation rather than rename a status token to evade the rule.
+Use `Option` for absence, typed errors for failures, and tagged unions for domain outcomes. Keep display text and other string data as strings.
 
-`no-string-sentinel-return` requests review when Option, Result, or Match branches return different literal strings through `Effect.succeed`. Syntax cannot establish whether those alternatives are statuses, so the diagnostic is a warning. Use tagged outcomes for status choices and keep ordinary text as string data.
-
-Use `Record` operations inside `Struct.evolve` for state updates. Reconstruct validated models with their schema constructors, such as `Model.make`. Decode serialized input with `Schema.decodeUnknownEffect` and encode output with `Schema.encodeEffect`. Apply `Schema.fromJsonString` to the model schema for JSON input and output.
+Use `Record` operations inside `Struct.evolve` to update fields, and reconstruct models with their schema constructors. For JSON, pass the schema to `Schema.fromJsonString`, then decode or encode with the corresponding Schema API.
 
 ### React state and synchronization
 
-`no-react-state` prohibits React APIs that manage application values, cache callbacks, or synchronize external systems, including `useState`, `useMemo`, `useCallback`, and `useEffect`. These APIs make components coordinate updates through state setters, dependency arrays, and effect callbacks. Declare values and transforms as atoms, where reads establish dependencies. Define transitions and resource cleanup in Effect services. Components read prepared values and invoke commands through `@effect/atom-react`. Keep render free of side effects and keep the adapter's internal React hooks inside the adapter.
+Use atoms for values and projections, and Effect services for domain transitions and cleanup. Components read prepared values and invoke commands through `@effect/atom-react`. Keep side effects out of render.
 
 Shared controls can read `OverlayTriggerStateContext` and `SelectStateContext` directly from React Aria Components with `use` or `useContext`. The rule reports other context and ref APIs at their use sites because syntax alone cannot tell what their values represent. For presentation context, a DOM ref, or transient gesture data, place `// biome-ignore lint/plugin/no-react-state: <reason>` immediately above the use and explain how the control uses the value. Keep the suppression on that line so application uses of the same import still receive diagnostics.
 
@@ -81,7 +61,7 @@ An atom command that reads state, copies it with object spread, and writes it ba
 
 The `Atom` operations `get`, `set`, `update`, `modify`, and `refresh` return Effects. Yield them or compose them directly. Registry instance methods, such as `registry.get` and `registry.set`, execute synchronously. Keep `Effect.sync` around those methods when an Effect must defer their execution.
 
-Provide dependencies on services or exported operations and reuse that runtime for their work.
+If the UI shows stale state after a command, trace the write and the read to the service instance each uses. Check that both use the same state and runtime before changing the component. Test the transition by invoking the command and observing the resulting value through the reader. Seeding the final value directly won't expose a split between the writer and reader.
 
 ## Related fields
 
@@ -110,15 +90,13 @@ export const decodeSupportedFile =
 
 This schema accepts the two recorded combinations. Separate unions for `kind` and `format` would also admit an image with PDF or a document with PNG. The relation between the fields is part of the contract.
 
-For a larger set of facts, generate one schema member for each allowed combination. The facts can come from a generator, a persisted decision, or a named domain type. Call the decoder with the candidate. The decoder's Effect either returns a validated value or fails with a schema parse error.
-
-Keep the relation's definition in one place so consumers use the same decoder. If the operation also classifies a domain outcome, expose that classification through a documented service method that returns the domain type. Keep that domain decision explicit in the service's public contract.
+If the allowed combinations come from a larger set of facts, generate the schema members from those facts. Reuse the same decoder wherever callers need to validate a candidate. Keep any separate classification of the decoded value in a domain operation.
 
 ## Collection keys
 
 Use `HashMap` or `HashSet` for lookups that must find a stored entry through a newly constructed, equal key. Native `Map` and `Set` compare objects by reference and suit deliberate instance identity or scalar keys.
 
-Effect compares ordinary objects and arrays structurally through its equality APIs. The warning checks explicit object, tuple, and array key types, local `Data.Class` declarations, and `ReturnType` of local factories that return objects or arrays. It supports renamed `Data` imports and namespace imports from `effect/Data`. It checks key definitions in the same file. Inferred keys and imported definitions remain outside its coverage. Use `Equal.byReference` for values whose identity must distinguish otherwise equal instances.
+Effect compares ordinary objects and arrays structurally. To opt an object out of structural equality, create an identity with `Equal.byReference` and reuse that returned object when you store or look up the key. Each call creates a new proxy.
 
 ## Vanilla Extract
 
@@ -128,18 +106,14 @@ For an empty style declaration, add the required styles or remove the declaratio
 
 ### Enable the replacement Effect checks
 
-Effect Language Service now checks `Effect.Do`, native console calls inside Effects, and directly chained pipes. The Biome presets no longer include `no-effect-do`, `no-effect-sync-console`, or `no-pipe-ladder`.
-
-Enable `effectDoNotation`, `globalConsoleInEffect`, and `unnecessaryPipeChain` at error severity in `compilerOptions.plugins`. Merge the [TypeScript configuration example](../examples/tsconfig.effect.jsonc) into your project and apply the compiler patch with the [setup commands](../README.md#enable-the-effect-language-service-checks).
-
-Run the patched project typecheck as well as Biome. TypeScript itself rejects the removed `Effect.async` API, which replaces the old `no-effect-async` diagnostic.
+Run the patched project typecheck alongside Biome. The [Effect Language Service setup](configuration.md#enable-the-effect-language-service-checks) lists the diagnostics that replace earlier Biome rules.
 
 ### Check the assigned files
 
 Choose the lint scope from the task. For a file fix or feature change, check the edited files with the repository's Biome configuration:
 
 ```bash
-npx @biomejs/biome lint <file>
+npx --no-install biome lint <file>
 ```
 
 Use the repository's lint task when it provides the same scope. In a monorepo, check which configuration applies to each workspace and run the command where it loads that configuration and its plugins.
@@ -147,7 +121,7 @@ Use the repository's lint task when it provides the same scope. In a monorepo, c
 For a directory cleanup or an assigned directory status check, run a summary for that directory:
 
 ```bash
-npx @biomejs/biome lint <directory> --reporter=summary
+npx --no-install biome lint <directory> --reporter=summary
 ```
 
 Resolve the assigned files' diagnostics before another summary pass. Record unrelated diagnostics separately and keep the checks focused on the assigned files. Follow the repository's source-edit procedure for the formatter and import checks.
@@ -162,11 +136,7 @@ Use the repository's test policy to choose the relevant behavior checks. Finish 
 
 ### Resolve exported declaration errors
 
-For `TS4023` or `TS4020`, inspect the exported type. These errors mean TypeScript cannot name a type needed by an exported declaration.
-
-Keep intermediate Effect and Layer assembly values local. Export stable services, layers, or constructors whose result types consumers can name. If a constructor needs an explicit contract, give it the domain result type, for example `Effect.succeed<Contract>(value)`.
-
-Run the workspace's project typecheck with its declaration configuration and inspect the affected files' diagnostics. Use the repository's clean-build procedure if stale compiler artifacts interfere. Preserve package metadata and other files that consumers need to resolve shared imports.
+If declaration emit cannot name an exported type, inspect the declaration it reports. For `TS4023`, check the exported variable and the type from the other module. For `TS4020`, check the exported class's base type. Keep assembly details private and give the exported API a type consumers can name. Rerun the project check that emits declarations.
 
 ## Inspect Effect types and services
 
@@ -189,5 +159,3 @@ Use `layerinfo` to inspect what an exported layer provides and requires:
 ```bash
 npx --no-install effect-language-service layerinfo --file <absolute-file-path> --name <exported-layer-name>
 ```
-
-These commands help explain Effect diagnostics and layer composition. Complete the Biome and project typechecks as well.
