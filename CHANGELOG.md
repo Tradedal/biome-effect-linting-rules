@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.1.2](https://github.com/Tradedal/biome-effect-linting-rules/compare/v0.1.1...v0.1.2) (2026-12-02)
+
+
+### Bug Fixes
+
+* move Biome presets to the unscoped linteffect package ([f43fa18](https://github.com/Tradedal/biome-effect-linting-rules/commit/f43fa18d96a4770a9baafd514c13389bf3349eb5))
+
 ## [0.1.1](https://github.com/Tradedal/biome-effect-linting-rules/compare/v0.1.1-dev.4...v0.1.1) (2026-11-26)
 
 
