@@ -132,7 +132,7 @@ Effect Language Service now checks `Effect.Do`, native console calls inside Effe
 
 Enable `effectDoNotation`, `globalConsoleInEffect`, and `unnecessaryPipeChain` at error severity in `compilerOptions.plugins`. Merge the [TypeScript configuration example](../examples/tsconfig.effect.jsonc) into your project and apply the compiler patch with the [setup commands](../README.md#enable-the-effect-language-service-checks).
 
-Run the patched project typecheck as well as Biome. The standalone `linteffect check` command runs Biome and does not execute these LSP checks. TypeScript itself rejects the removed `Effect.async` API, which replaces the old `no-effect-async` diagnostic.
+Run the patched project typecheck as well as Biome. TypeScript itself rejects the removed `Effect.async` API, which replaces the old `no-effect-async` diagnostic.
 
 ### Check the assigned files
 

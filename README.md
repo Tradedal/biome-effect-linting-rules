@@ -8,7 +8,7 @@
 
 The rules identify anti-patterns such as nested `Effect.gen` blocks and consecutive operations written with `Effect.all`. Each diagnostic explains the pattern and suggests how to rewrite the code.
 
-The package moved from `@catenarycloud/linteffect` to `@tradedal/linteffect`. Earlier releases remain available under the original name.
+The package uses the npm name `linteffect`. Earlier releases remain under `@tradedal/linteffect` and `@catenarycloud/linteffect`. To migrate, replace the old dependency and update the package name in your Biome `extends` entries.
 
 The rules target Effect 4. Version 0.0.9 of `@catenarycloud/linteffect` is the final release for Effect v3.
 
@@ -20,30 +20,6 @@ In this demo, Codex uses the rules to refactor [Messages.ts from the Effect Disc
 
 ![Messages refactor demo](./media/messagesRefactor.gif)
 
-## Try it on your code
-
-You can check your code with `npx` without changes to your project's dependencies or configuration. Run this command from your project directory:
-
-```bash
-npx @tradedal/linteffect check src --preset=core
-```
-
-The command requires Node.js 24 or newer. It checks `src` with the core preset and leaves your source files unchanged. It runs Biome's WebAssembly engine in the same Node.js process, independently of your project's Biome settings. It loads the selected rules into an isolated in-memory workspace and creates no temporary configuration files.
-
-Directory targets include supported files recursively. The CLI skips dependency and version-control directories during traversal, and it never follows directory symlinks. Files larger than 1 MiB fail the check.
-
-Choose `core`, `web`, `ts-type`, or `full` with `--preset`. The [preset table](#presets) describes each group. If you omit `--preset`, the command uses `full`.
-
-The package includes a [lint guide](./docs/linting.md) for agents to fix lint errors and check the result. Add `--guide` to include its text in the command output, before the diagnostics:
-
-```bash
-npx @tradedal/linteffect check src --preset=core --guide
-```
-
-If an agent runs this command, it can read the guide along with the lint results.
-
-Use `--help` for the command options. To try a prerelease, use `@tradedal/linteffect@dev` in the command.
-
 ## Add it to your project
 
 ### Install and configure
@@ -51,26 +27,32 @@ Use `--help` for the command options. To try a prerelease, use `@tradedal/lintef
 Install Biome and the rules with your project's package manager:
 
 ```bash
-npm install -D @biomejs/biome @tradedal/linteffect
+npm install -D @biomejs/biome@2.6.9 linteffect
 ```
 
 ```bash
-yarn add -D @biomejs/biome @tradedal/linteffect
+yarn add -D @biomejs/biome@2.6.9 linteffect
 ```
 
 ```bash
-pnpm add -D @biomejs/biome @tradedal/linteffect
+pnpm add -D @biomejs/biome@2.6.9 linteffect
 ```
 
 Create a `biome.json` or `biome.jsonc` with the core preset in `extends`. If you already have either file, add the preset to its `extends` array and keep the rest of your configuration:
 
 ```jsonc
 {
-  "extends": ["@tradedal/linteffect/core"]
+  "extends": ["linteffect/core"]
 }
 ```
 
-The presets use Biome 2.6.6's configuration schema. The standalone CLI bundles the matching WebAssembly engine and does not need a separate Biome installation.
+The presets use Biome 2.6.9. Install that version in your project so its configuration schema and lint engine match the presets.
+
+When upgrading to the current prerelease, update Biome and the rules together:
+
+```bash
+yarn add -D @biomejs/biome@2.6.9 linteffect@dev
+```
 
 With Yarn Berry, set `nodeLinker: node-modules` so Biome can find the rules in `node_modules`.
 
@@ -86,14 +68,14 @@ Biome now reads the preset as part of your project configuration. Your scripts a
 
 ### Presets
 
-To change presets, replace the package path in `extends` with one from this table. For a trial run, pass the preset name to the CLI, such as `--preset=core`.
+To change presets, replace the package path in `extends` with one from this table.
 
 | Package path | Rules included |
 | --- | --- |
-| `@tradedal/linteffect` | The full preset, also available as `@tradedal/linteffect/recommended` |
-| `@tradedal/linteffect/core` | Effect composition, control flow, and execution order |
-| `@tradedal/linteffect/web` | React hooks, atom access, state updates, and Vanilla Extract styles |
-| `@tradedal/linteffect/ts-type` | Type assertions, data guards, optional values, and string statuses |
+| `linteffect` | The full preset, also available as `linteffect/recommended` |
+| `linteffect/core` | Effect composition, control flow, and execution order |
+| `linteffect/web` | React hooks, atom access, state updates, and Vanilla Extract styles |
+| `linteffect/ts-type` | Type assertions, data guards, optional values, and string statuses |
 
 ### Lint findings
 
@@ -135,15 +117,15 @@ For an existing typecheck script, put the patch before its compiler command and 
 
 Configure your editor to use the project's TypeScript installation. In VS Code, run `TypeScript: Select TypeScript Version`, choose `Use Workspace Version`, then run `TypeScript: Restart TS Server`.
 
-`linteffect check` runs the Biome rules. Run the patched typecheck alongside it to enforce these three replacements.
+Run the patched typecheck alongside Biome to enforce these three replacements.
 
 ## Develop and contribute
 
+The demo CLI runs from a checkout with Node.js 24 or newer. After `yarn install --immutable` and `yarn compile`, run `node bin/linteffect.mjs check src --preset=core`.
+
 Clone this repository and install its development dependencies with `yarn install`. Run `yarn test` to check the rules and `yarn build` to regenerate project files, run the tests, and create the npm archive.
 
-Until the first stable release under the new scope, development checks use the stable package under its original name.
-
-`yarn lint` checks implementation code with the installed `@catenarycloud/linteffect@latest` package. `yarn lint:dev` selects that installed package explicitly. Yarn locks the stable release; run `yarn up -R @catenarycloud/linteffect` to update that resolution without replacing the latest tag with a version range.
+`yarn lint:dev` checks implementation code against the installed stable release of `@tradedal/linteffect`. The `npm:latest` dependency resolves to the published package. Run `yarn up -R @tradedal/linteffect` to refresh its lockfile entry.
 
 `yarn lint:local` checks the same files with this checkout's rules. Both configurations share formatting, import organization, recommended Biome rules, and Git ignore settings. Fixture source receives formatting checks only because it contains deliberate lint violations. Pass a path to focus either check:
 
