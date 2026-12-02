@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.1.3](https://github.com/Tradedal/biome-effect-linting-rules/compare/v0.1.2...v0.1.3) (2026-12-02)
+
+
+### Bug Fixes
+
+* streamline object-branch linting and clarify setup ([#73](https://github.com/Tradedal/biome-effect-linting-rules/issues/73)) ([feb9d77](https://github.com/Tradedal/biome-effect-linting-rules/commit/feb9d770f3ced548272328e1fd45ecf075da2980))
+
 ## [0.1.2](https://github.com/Tradedal/biome-effect-linting-rules/compare/v0.1.1...v0.1.2) (2026-12-02)
 
 
