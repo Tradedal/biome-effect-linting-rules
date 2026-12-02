@@ -35,78 +35,75 @@ const PluginSettings = Schema.Struct({
 });
 
 /** Biome provides scoped source analysis for the CLI and fixture tests. */
-export class Biome extends Context.Service<Biome>()(
-  "@tradedal/linteffect/biome",
-  {
-    make: Effect.gen(function* () {
-      yield* Effect.try(main);
+export class Biome extends Context.Service<Biome>()("linteffect/biome", {
+  make: Effect.gen(function* () {
+    yield* Effect.try(main);
 
-      /** Releases both WASM resources before the caller receives the SDK result. */
-      const lint = Effect.fn("Biome.lint")(function* (input: BiomeInput) {
-        const fileSystem = yield* Effect.try(() => new MemoryFileSystem()).pipe(
-          (acquire) =>
-            Effect.acquireRelease(acquire, (fileSystem) =>
-              Effect.sync(fileSystem.free.bind(fileSystem)),
-            ),
-        );
+    /** Releases both WASM resources before the caller receives the SDK result. */
+    const lint = Effect.fn("Biome.lint")(function* (input: BiomeInput) {
+      const fileSystem = yield* Effect.try(() => new MemoryFileSystem()).pipe(
+        (acquire) =>
+          Effect.acquireRelease(acquire, (fileSystem) =>
+            Effect.sync(fileSystem.free.bind(fileSystem)),
+          ),
+      );
 
-        yield* Effect.forEach(input.plugins, (plugin) =>
-          Effect.try(() =>
-            fileSystem.insert(
+      yield* Effect.forEach(input.plugins, (plugin) =>
+        Effect.try(() =>
+          fileSystem.insert(
+            plugin.path.replaceAll("\\", "/"),
+            new TextEncoder().encode(plugin.content),
+          ),
+        ),
+      );
+
+      const workspace = yield* Effect.try(() =>
+        Workspace.withFileSystem(fileSystem),
+      ).pipe((acquire) =>
+        Effect.acquireRelease(acquire, (workspace) =>
+          Effect.sync(workspace.free.bind(workspace)),
+        ),
+      );
+
+      const { projectKey } = yield* Effect.try(() =>
+        workspace.openProject({
+          path: input.root.replaceAll("\\", "/"),
+          openUninitialized: true,
+        }),
+      );
+
+      yield* Effect.try(() =>
+        workspace.updateSettings({
+          projectKey,
+          workspaceDirectory: input.root.replaceAll("\\", "/"),
+          configuration: {
+            ...input.configuration,
+            plugins: Arr.map(input.plugins, (plugin) =>
               plugin.path.replaceAll("\\", "/"),
-              new TextEncoder().encode(plugin.content),
             ),
-          ),
-        );
+          },
+        }),
+      ).pipe(Effect.flatMap(Schema.decodeUnknownEffect(PluginSettings)));
 
-        const workspace = yield* Effect.try(() =>
-          Workspace.withFileSystem(fileSystem),
-        ).pipe((acquire) =>
-          Effect.acquireRelease(acquire, (workspace) =>
-            Effect.sync(workspace.free.bind(workspace)),
-          ),
-        );
+      yield* Effect.try(() =>
+        workspace.openFile({
+          projectKey,
+          path: input.file.replaceAll("\\", "/"),
+          content: { type: "fromClient", content: input.source, version: 0 },
+        }),
+      );
 
-        const { projectKey } = yield* Effect.try(() =>
-          workspace.openProject({
-            path: input.root.replaceAll("\\", "/"),
-            openUninitialized: true,
-          }),
-        );
+      return yield* Effect.try(() =>
+        workspace.pullDiagnostics({
+          projectKey,
+          path: input.file.replaceAll("\\", "/"),
+          categories: ["syntax", "lint"],
+        }),
+      );
+    }, Effect.scoped);
 
-        yield* Effect.try(() =>
-          workspace.updateSettings({
-            projectKey,
-            workspaceDirectory: input.root.replaceAll("\\", "/"),
-            configuration: {
-              ...input.configuration,
-              plugins: Arr.map(input.plugins, (plugin) =>
-                plugin.path.replaceAll("\\", "/"),
-              ),
-            },
-          }),
-        ).pipe(Effect.flatMap(Schema.decodeUnknownEffect(PluginSettings)));
-
-        yield* Effect.try(() =>
-          workspace.openFile({
-            projectKey,
-            path: input.file.replaceAll("\\", "/"),
-            content: { type: "fromClient", content: input.source, version: 0 },
-          }),
-        );
-
-        return yield* Effect.try(() =>
-          workspace.pullDiagnostics({
-            projectKey,
-            path: input.file.replaceAll("\\", "/"),
-            categories: ["syntax", "lint"],
-          }),
-        );
-      }, Effect.scoped);
-
-      return { lint };
-    }),
-  },
-) {
+    return { lint };
+  }),
+}) {
   static readonly layer = Layer.effect(Biome, Biome.make);
 }

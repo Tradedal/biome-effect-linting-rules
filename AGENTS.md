@@ -2,7 +2,7 @@
 
 ## Project
 
-`lintEffect` publishes `@tradedal/linteffect`, a collection of Biome Grit rules for Effect v4 TypeScript projects. The package contains rules, preset configurations, and a CLI. Grit files match source syntax and emit diagnostics; the tests run those rules through Biome.
+`lintEffect` publishes `linteffect`, a collection of Biome Grit rules for Effect v4 TypeScript projects. The package contains rules, presets, and the lint guide. The demo CLI runs from the checkout. Grit files match source syntax and emit diagnostics; the tests run those rules through Biome.
 
 ## Repository layout
 
@@ -19,7 +19,7 @@
 | `biome.local.jsonc` | Development configuration with checkout plugins generated from `configs/full.jsonc`. |
 | `bin/linteffect.mjs`, `src/cli.ts` | Node entry point and native Effect CLI commands, preset loading, and file checks. |
 | `src/biome.ts` | Shared Effect service for scoped WASM workspaces and plugin diagnostics. |
-| `lib/` | Generated JavaScript and declarations for the published CLI. `yarn compile` builds it from `src/`. |
+| `lib/` | Generated JavaScript and declarations for the checkout demo CLI. `yarn compile` builds it from `src/`. |
 | `tests/specs.test.ts`, `tests/specs/` | One test per source fixture. The test reads the group and rule from its directory path and saves a snapshot beside the fixture. |
 | `tests/support/` | Effect services for fixture path parsing, discovery, loading, and execution. |
 | `tests/composition.test.ts`, `tests/composition/` | Valid source checked with every full-preset rule enabled. |
@@ -42,7 +42,7 @@ Code examples must compile and pass the repository's lint checks. Invalid exampl
 
 Rule changes need paired fixtures for the same task before and after the correction. Define each dependency and preserve the result, failure behavior, and side-effect order. Use generic names and invented data for application feedback. Test the diagnostic's location and severity as well as whether it appears. Follow the [guide for fixture comments](docs/rules-development.md#write-fixtures-as-learning-examples).
 
-For a new rule, register it in the appropriate presets and `configs/full.jsonc`, then run `yarn projen` to update `biome.local.jsonc`. Preset plugin paths use `./node_modules/@tradedal/linteffect/rules/`. The CLI reads those files from the package and loads their contents into the WASM memory filesystem for trial runs. Check both installed-project use and CLI use after configuration changes.
+For a new rule, register it in the appropriate presets and `configs/full.jsonc`, then run `yarn projen` to update `biome.local.jsonc`. Preset plugin paths use `./node_modules/linteffect/rules/`. The demo CLI reads those files from the checkout and loads their contents into the WASM memory filesystem for trial runs. Check both installed-project use and CLI use after configuration changes.
 
 Edit `.projenrc.ts` for generated package settings, then run `yarn projen`. Review the generated diff before you stage it. `package.json`, `.projen/`, and generated workflow files receive their settings from this source. Release Please manages release version and changelog updates.
 
@@ -74,7 +74,7 @@ For rule changes, run the relevant tests and then the full suite. For package or
 
 Use `yarn test:update` after an intentional change to a rule or fixture. The task formats source before it updates snapshots, then runs the same checks as `yarn test`. Review the resulting source and diagnostic diffs together. `yarn test` checks formatting before it compiles or executes tests.
 
-The installed stable release is locked in `yarn.lock`. Update it with `yarn up -R @catenarycloud/linteffect` so the dependency keeps its latest tag. Compare published and local diagnostics during rule development. Do not suppress findings or change valid code solely to accommodate a published matcher bug.
+The installed stable release is locked in `yarn.lock`. Update it with `yarn up -R @tradedal/linteffect` to refresh the `npm:latest` resolution. Compare published and local diagnostics during rule development. Do not suppress findings or change valid code solely to accommodate a published matcher bug.
 
 `tsconfig.json` configures the Effect Language Service. The compile and typecheck tasks apply its compiler patch before they run TypeScript. The workspace compiler and editor use that configuration. Effect errors fail compilation; warnings and suggestions remain visible. Repair the service composition or implementation that caused a diagnostic. Do not widen Effect channels or add casts to hide it.
 
@@ -82,7 +82,9 @@ The installed stable release is locked in `yarn.lock`. Update it with `yarn up -
 
 ## Releases
 
-The release workflow uses Release Please on `master` for stable releases and `dev` for prereleases. Stable packages use npm's `latest` tag; prereleases use `dev`. npm publication uses GitHub OIDC trusted publishing. Change generated release workflow behavior in `.projenrc.ts`.
+Release Please proposes stable releases on `master` for npm's `latest` tag and prereleases on `dev` for npm's `dev` tag. The release workflow publishes through GitHub OIDC. Change generated workflow behavior in `.projenrc.ts`.
+
+Let Release Please choose the version without a `Release-As` override. Before merging a prerelease PR, verify that its base version is higher than npm's current `latest` if a stable release exists.
 
 ## Test label standard
 

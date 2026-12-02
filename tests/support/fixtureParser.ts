@@ -23,7 +23,7 @@ const FixtureFilename = Schema.Tuple([
  * Discovery uses the result to identify the case; the runner checks its outcome.
  */
 export class FixtureParser extends Context.Service<FixtureParser>()(
-  "@tradedal/linteffect/tests/support/fixtureParser",
+  "linteffect/tests/support/fixtureParser",
   {
     make: Effect.sync(() => {
       /**
