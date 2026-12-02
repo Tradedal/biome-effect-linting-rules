@@ -123,13 +123,6 @@ __metadata:
   languageName: node
   linkType: hard
 
-"@biomejs/wasm-nodejs@npm:2.6.6":
-  version: 2.6.6
-  resolution: "@biomejs/wasm-nodejs@npm:2.6.6"
-  checksum: 10c0/0ed1b17297b7b9f6c4a8f5c9cdbbc0887f32e704726d19112b6dbe38a5f890f6391acbba7e4c2bf5a30332ab34253c06c9f77b934dbf3837ec4ce1a2c459f214
-  languageName: node
-  linkType: hard
-
 "@biomejs/wasm-nodejs@npm:2.6.9":
   version: 2.6.9
   resolution: "@biomejs/wasm-nodejs@npm:2.6.9"
@@ -231,18 +224,6 @@ __metadata:
   bin:
     effect-language-service: cli.js
   checksum: 10c0/97e595fad502d2ddd33562cae9d8d1a8c867776261b7b7b67f5d3eee6eecc18bafa64b6e085d9460f3452b4077a011dfef124852ca5c055d271fab089d0e2dca
-  languageName: node
-  linkType: hard
-
-"@effect/platform-node-shared@npm:4.1.0":
-  version: 4.1.0
-  resolution: "@effect/platform-node-shared@npm:4.1.0"
-  dependencies:
-    "@types/ws": "npm:^8.18.2"
-    ws: "npm:^8.22.0"
-  peerDependencies:
-    effect: ^4.1.0
-  checksum: 10c0/392d670ec3d72f7186a55bf07123d0f34441ffa3b2c877f8ac4313403445306a47caf051870788dde474b73b8e46e27a3bae8ffd2192d9fe2c0fd222090d19b5
   languageName: node
   linkType: hard
 
@@ -716,19 +697,6 @@ __metadata:
   version: 2.0.0
   resolution: "@simple-libs/stream-utils@npm:2.0.0"
   checksum: 10c0/27fa4a9eef3d652a80b970bee18589a618f66884cd15845a0c57d7b73f005ea4d9acda7fe580851af229d07de749419715d06dcedf33bcb1a671e7a27106fdda
-  languageName: node
-  linkType: hard
-
-"@tradedal/linteffect@npm:latest":
-  version: 0.1.1
-  resolution: "@tradedal/linteffect@npm:0.1.1"
-  dependencies:
-    "@biomejs/wasm-nodejs": "npm:2.6.6"
-    "@effect/platform-node-shared": "npm:4.1.0"
-    effect: "npm:4.1.0"
-  bin:
-    linteffect: bin/linteffect.mjs
-  checksum: 10c0/dadbc2bec093f10cd02c117bf828dd481c5ee791205ed6fa9bac818bac2f0157210096837408a04f47dc553c0aa17c31b2d0f48e7b6aead6fa50face86e1729a
   languageName: node
   linkType: hard
 
@@ -1256,13 +1224,6 @@ __metadata:
     find-up: "npm:^3.0.0"
     minimatch: "npm:^3.0.4"
   checksum: 10c0/92b7992423428ed80d79e38bbe699fbdff39189f4e7ce3c0d31ef2d8efce1438e6201dff2f8e9ce9b14fea78a90778648e4046ab7832220bc79d13ac85639fef
-  languageName: node
-  linkType: hard
-
-"effect@npm:4.1.0":
-  version: 4.1.0
-  resolution: "effect@npm:4.1.0"
-  checksum: 10c0/fb6e27eb178c3ed4ddc3a6b6d3e2236f388fea7e4ed5607b17c5d75ec7b287cf176fb1b33d3ae39ab37537590bf6d6486b4d7605f4d5e16c71d751ef95805328
   languageName: node
   linkType: hard
 
@@ -1816,6 +1777,15 @@ __metadata:
   languageName: node
   linkType: hard
 
+"linteffect@npm:latest":
+  version: 0.1.2
+  resolution: "linteffect@npm:0.1.2"
+  peerDependencies:
+    "@biomejs/biome": 2.6.9
+  checksum: 10c0/23ba149ec7e07ddb90dc42b4595e2ffc452e9e6f3741cc5ec53d6e433f10dd014a9630beaf8aa3a050f281626b6a51ee54eac8ef49dbe12dd0d584e124fd756a
+  languageName: node
+  linkType: hard
+
 "linteffect@workspace:.":
   version: 0.0.0-use.local
   resolution: "linteffect@workspace:."
@@ -1825,13 +1795,13 @@ __metadata:
     "@effect/atom-react": "npm:4.1.6"
     "@effect/language-service": "npm:0.87.5"
     "@effect/platform-node-shared": "npm:4.1.6"
-    "@tradedal/linteffect": "npm:latest"
     "@types/node": "npm:^24"
     "@types/react": "npm:19.3.3"
     "@vanilla-extract/css": "npm:1.21.3"
     commit-and-tag-version: "npm:^13"
     constructs: "npm:^10.0.0"
     effect: "npm:4.1.6"
+    linteffect: "npm:latest"
     projen: "npm:^0.105.13"
     react: "npm:19.3.1"
     scheduler: "npm:0.28.0"
@@ -2653,21 +2623,6 @@ __metadata:
     string-width: "npm:^7.0.0"
     strip-ansi: "npm:^7.1.0"
   checksum: 10c0/3305839b9a0d6fb930cb63a52f34d3936013d8b0682ff3ec133c9826512620f213800ffa19ea22904876d5b7e9a3c1f40682f03597d986a4ca881fa7b033688c
-  languageName: node
-  linkType: hard
-
-"ws@npm:^8.22.0":
-  version: 8.22.0
-  resolution: "ws@npm:8.22.0"
-  peerDependencies:
-    bufferutil: ^4.0.1
-    utf-8-validate: ">=5.0.2"
-  peerDependenciesMeta:
-    bufferutil:
-      optional: true
-    utf-8-validate:
-      optional: true
-  checksum: 10c0/7304d14ef38898dd366a528a85e2da389c4eebf30f4ce8a007bd2dce6025f9b619cefe44fe2354f0bad0ec541b1c9a4da06a3f3e046ab56f01fd52d5784ecfb2
   languageName: node
   linkType: hard
 
