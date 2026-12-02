@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.1.3-dev](https://github.com/Tradedal/biome-effect-linting-rules/compare/v0.1.2...v0.1.3-dev) (2026-12-02)
+
+
+### Bug Fixes
+
+* avoid repeated object decision searches ([093482b](https://github.com/Tradedal/biome-effect-linting-rules/commit/093482b25a9dbb90c355b0389e865be0786f6ef0))
+
 ## [0.1.2](https://github.com/Tradedal/biome-effect-linting-rules/compare/v0.1.1...v0.1.2) (2026-12-02)
 
 
